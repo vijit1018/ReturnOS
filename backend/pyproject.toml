@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "returnos-backend"
+version = "0.1.0"
+description = "ReturnOS backend application"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+  "alembic>=1.16.5",
+  "aiosqlite>=0.21.0",
+  "asyncpg>=0.30.0",
+  "email-validator>=2.3.0",
+  "fastapi>=0.118.0",
+  "pydantic-settings>=2.10.1",
+  "PyJWT>=2.10.1",
+  "prometheus-fastapi-instrumentator>=7.1.0",
+  "python-multipart>=0.0.20",
+  "redis>=6.4.0",
+  "sqlalchemy>=2.0.43",
+  "structlog>=25.4.0",
+  "uvicorn[standard]>=0.37.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx>=0.28.1",
+  "pytest>=8.4.2",
+  "pytest-asyncio>=1.2.0",
+  "ruff>=0.13.0",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
