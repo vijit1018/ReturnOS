@@ -11,9 +11,15 @@ from returnos.repositories.refunds import (
     list_refunds_for_return,
 )
 from returnos.repositories.returns import create_return_request, get_return, list_returns
-from returnos.repositories.users import create_user, get_user_by_email, get_user_by_id
+from returnos.repositories.users import (
+    count_users_by_role,
+    create_user,
+    get_user_by_email,
+    get_user_by_id,
+)
 
 __all__ = [
+    "count_users_by_role",
     "create_order",
     "create_return_request",
     "create_user",

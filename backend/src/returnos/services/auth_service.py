@@ -3,15 +3,26 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from returnos.core.security import create_access_token, hash_password, verify_password
 from returnos.models import User
-from returnos.repositories import create_user, get_user_by_email
+from returnos.models.enums import UserRole
+from returnos.repositories import count_users_by_role, create_user, get_user_by_email
 from returnos.schemas.auth import UserCreate
 from returnos.services.audit_service import record_audit_event
 
 
-async def register_user(session: AsyncSession, payload: UserCreate) -> User:
+async def register_user(
+    session: AsyncSession, payload: UserCreate, actor: User | None = None
+) -> User:
     existing = await get_user_by_email(session, payload.email)
     if existing:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email already registered")
+
+    admin_count = await count_users_by_role(session, UserRole.ADMIN)
+    if payload.role == UserRole.ADMIN and admin_count > 0:
+        if actor is None or actor.role != UserRole.ADMIN:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Only admins can create additional admin accounts",
+            )
 
     user = User(
         email=payload.email,

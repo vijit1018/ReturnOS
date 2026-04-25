@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, status
 
-from returnos.api.deps import DbSession, get_current_user
+from returnos.api.deps import DbSession, get_current_user, get_optional_current_user
 from returnos.schemas.auth import TokenResponse, UserCreate, UserLogin, UserRead
 from returnos.services import login_user, register_user
 
@@ -8,8 +8,12 @@ router = APIRouter()
 
 
 @router.post("/register", response_model=UserRead, status_code=status.HTTP_201_CREATED)
-async def register(payload: UserCreate, session: DbSession) -> UserRead:
-    user = await register_user(session, payload)
+async def register(
+    payload: UserCreate,
+    session: DbSession,
+    actor=Depends(get_optional_current_user),
+) -> UserRead:
+    user = await register_user(session, payload, actor=actor)
     await session.commit()
     return user
 

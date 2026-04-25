@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 
-from returnos.api.deps import DbSession, get_current_user
+from returnos.api.deps import DbSession, require_roles
+from returnos.models.enums import UserRole
 from returnos.repositories import get_return
 from returnos.schemas.risk import RiskAssessmentRead
 from returnos.services import assess_return_service
@@ -12,7 +13,7 @@ router = APIRouter()
 async def assess_return(
     return_id: str,
     session: DbSession,
-    user=Depends(get_current_user),
+    user=Depends(require_roles(UserRole.ADMIN, UserRole.REVIEWER)),
 ) -> RiskAssessmentRead:
     assessment = await assess_return_service(session, return_id, actor_id=user.id)
     await session.commit()
@@ -20,7 +21,11 @@ async def assess_return(
 
 
 @router.get("/{return_id}/risk", response_model=RiskAssessmentRead)
-async def get_risk(return_id: str, session: DbSession, user=Depends(get_current_user)) -> RiskAssessmentRead:
+async def get_risk(
+    return_id: str,
+    session: DbSession,
+    user=Depends(require_roles(UserRole.ADMIN, UserRole.REVIEWER)),
+) -> RiskAssessmentRead:
     _ = user
     return_request = await get_return(session, return_id)
     if not return_request or not return_request.risk_assessments:
